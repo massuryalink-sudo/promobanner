@@ -408,176 +408,84 @@
                                 <i class="fa-solid fa-chart-line"></i> CTR Booster
                             </label>
                             <select id="selectCtrBoost" onchange="updatePromptInspector()" class="w-full bg-dark-900 border border-amber-800/60 rounded-lg px-2 py-1.5 text-[11px] text-amber-300 font-semibold focus:outline-none focus:border-amber-500">
-                                <option value="max_ctr" selected>🔥 High CTR Boost</option>
-                                <option value="luxury_vip">👑 VIP Luxury Look</option>
-                                <option value="jackpot_urgency">⚡ Urgency & Maxwin</option>
+                                <option value="high_ctr" selected>🔥 Maximized High CTR</option>
+                                <option value="standard">⚡ Standard Promo</option>
                             </select>
                         </div>
                     </div>
                 </div>
 
-                <!-- Submit Action Buttons -->
-                <div class="pt-1">
-                    <button id="btnGenerateAI" onclick="generateBannerAI()" class="w-full py-3.5 px-4 rounded-xl font-bold text-sm bg-gradient-to-r from-purple-600 via-pink-600 to-amber-500 hover:from-purple-500 hover:to-amber-400 text-white shadow-xl shadow-purple-600/30 transition transform hover:-translate-y-0.5 flex items-center justify-center space-x-2">
-                        <i class="fa-solid fa-wand-magic-sparkles"></i>
-                        <span>Generate Gambar Banner AI</span>
-                    </button>
-                </div>
+                <!-- ACTION BUTTON: GENERATE AI IMAGE -->
+                <button id="btnGenerate" onclick="generateBannerImage()" class="w-full py-3 px-4 rounded-xl font-black text-sm tracking-wide uppercase bg-gradient-to-r from-purple-600 via-pink-600 to-amber-500 hover:from-purple-500 hover:to-amber-400 text-white shadow-xl shadow-purple-600/30 transition transform hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>Generate Banner AI (Cloudflare Worker)</span>
+                </button>
 
             </div>
 
         </section>
 
-        <!-- RIGHT PANEL: Live Preview, Iterative Multi-turn Editing & Canvas Output -->
-        <section class="lg:col-span-7 flex flex-col space-y-4">
+        <!-- RIGHT PANEL: Preview Canvas & Prompt Inspector -->
+        <section class="lg:col-span-7 space-y-6 flex flex-col">
 
-            <!-- Tab Headers: Preview AI vs Hybrid Canvas -->
-            <div class="glass-panel p-2 rounded-2xl border border-gray-800 flex items-center justify-between">
-                <div class="flex items-center space-x-2">
-                    <span class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span id="previewStatusTitle" class="text-xs font-bold text-gray-200">Live Preview Output Banner</span>
-                </div>
-                <div class="flex items-center space-x-2">
-                    <button onclick="downloadCurrentImage()" class="px-3 py-1.5 rounded-lg bg-dark-900 hover:bg-gray-800 border border-gray-700 text-xs text-gray-200 transition flex items-center gap-1.5">
-                        <i class="fa-solid fa-download text-purple-400"></i> Download PNG
-                    </button>
-                    <button onclick="copyPromptToClipboard()" class="px-3 py-1.5 rounded-lg bg-dark-900 hover:bg-gray-800 border border-gray-700 text-xs text-gray-200 transition flex items-center gap-1.5">
-                        <i class="fa-solid fa-copy text-amber-400"></i> Copy Prompt
+            <!-- Prompt Inspector / Live Prompt Display -->
+            <div class="glass-panel p-4 rounded-2xl border border-gray-800 space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-purple-400 flex items-center gap-2">
+                        <i class="fa-solid fa-code"></i> Live Prompt Inspector
+                    </span>
+                    <button onclick="copyPromptToClipboard()" class="text-[11px] bg-dark-900 border border-purple-500/40 text-purple-300 hover:bg-purple-900/50 px-2.5 py-1 rounded-lg transition flex items-center gap-1.5">
+                        <i class="fa-regular fa-copy"></i> Copy Prompt
                     </button>
                 </div>
+                <textarea id="promptInspector" readonly class="w-full h-24 bg-dark-900/90 border border-gray-800 rounded-xl p-3 text-xs text-gray-300 font-mono focus:outline-none resize-none leading-relaxed"></textarea>
             </div>
 
-            <!-- PREVIEW CONTAINER MODE 1: PURE AI OUTPUT & MULTI-TURN EDIT -->
-            <div id="aiModeContainer" class="glass-panel rounded-2xl border border-gray-800 p-4 flex flex-col items-center justify-center min-h-[520px] relative overflow-hidden group">
+            <!-- Result View / Canvas Preview Container -->
+            <div class="glass-panel p-5 rounded-2xl border border-gray-800 flex-1 flex flex-col justify-between items-center min-h-[420px] relative overflow-hidden">
                 
-                <!-- Loading State Overlay -->
-                <div id="loadingOverlay" class="hidden absolute inset-0 bg-dark-900/90 backdrop-blur-md z-30 flex flex-col items-center justify-center p-6 text-center">
-                    <div class="relative w-20 h-20 mb-4">
-                        <div class="absolute inset-0 rounded-full border-4 border-purple-500/20"></div>
-                        <div class="absolute inset-0 rounded-full border-4 border-purple-500 border-t-transparent animate-spin"></div>
-                        <div class="absolute inset-0 flex items-center justify-center">
-                            <i class="fa-solid fa-sparkles text-purple-400 text-xl animate-bounce"></i>
+                <div class="w-full flex items-center justify-between mb-4 z-10">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-gray-300 flex items-center gap-2">
+                        <i class="fa-solid fa-display text-pink-400"></i> Hasil Output / Preview Banner
+                    </h3>
+                    <div id="statusBadge" class="text-[10px] bg-emerald-900/40 text-emerald-400 px-2.5 py-1 rounded-full border border-emerald-800/60 flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                        Ready
+                    </div>
+                </div>
+
+                <!-- Preview Box -->
+                <div id="previewContainer" class="w-full flex-1 flex items-center justify-center p-2 relative rounded-xl border border-gray-800/80 bg-dark-900/50 min-h-[320px]">
+                    <div id="placeholderText" class="text-center p-6 space-y-3">
+                        <div class="w-16 h-16 rounded-2xl bg-purple-900/20 border border-purple-500/20 text-purple-400 flex items-center justify-center mx-auto text-2xl">
+                            <i class="fa-solid fa-image"></i>
                         </div>
-                    </div>
-                    <h3 id="loadingTextTitle" class="text-base font-bold text-white mb-1">Mengarahkan AI Studio...</h3>
-                    <p id="loadingSubtext" class="text-xs text-gray-400 max-w-xs">Membuat komposisi gambar banner konsisten dengan efek neon glow dan elemen typography...</p>
-                </div>
-
-                <!-- Display Image Canvas/Img -->
-                <div class="relative max-w-full flex items-center justify-center rounded-xl overflow-hidden shadow-2xl neon-border-purple" id="imageFrame">
-                    <img id="generatedImage" src="https://placehold.co/800x800/12141d/9d4edd?text=Klik+%27Generate+Gambar+Banner+AI%27+Atau+Pilih+Preset" alt="AI Generated Promo Banner" class="max-h-[580px] w-auto object-contain transition-all duration-300">
-                </div>
-
-                <!-- Multi-Turn Conversational Editor Bar (Turn-by-turn editing for consistency) -->
-                <div class="w-full mt-4 glass-panel p-3 rounded-xl border border-gray-800 flex flex-col space-y-2">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-bold text-purple-300 uppercase tracking-wider flex items-center gap-1.5">
-                            <i class="fa-solid fa-rotate-left"></i> Multi-Turn Consistency Editor (Gemini AI)
-                        </span>
-                        <span class="text-[10px] text-gray-400">Ubah Warna / Karakter / Teks Tanpa Merubah Komposisi</span>
-                    </div>
-
-                    <div class="flex gap-2">
-                        <input type="text" id="inputTurnEdit" placeholder="Contoh: 'Ubah warna glow neon menjadi EMAS DENGAN MERAH', 'Ganti judul menjadi DISKON 90%'" class="flex-1 bg-dark-900 border border-gray-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-500">
-                        <button onclick="applyTurnEdit()" class="px-4 py-2 rounded-xl bg-purple-700 hover:bg-purple-600 text-white font-bold text-xs transition flex items-center space-x-1.5 shrink-0 shadow-lg shadow-purple-900/40">
-                            <i class="fa-solid fa-paper-plane"></i>
-                            <span>Edit Gambar</span>
-                        </button>
-                    </div>
-
-                    <!-- Quick Modify Tags -->
-                    <div class="flex flex-wrap gap-1.5 pt-1">
-                        <span class="text-[10px] text-gray-400 self-center mr-1">Quick Edit:</span>
-                        <button onclick="quickEdit('Buat model karakter 100% photorealistic studio portrait dengan lighting alami')" class="text-[10px] px-2.5 py-0.5 rounded-full bg-dark-900 border border-gray-700 hover:border-emerald-500 text-emerald-300">
-                            📸 Model Realistis 8K
-                        </button>
-                        <button onclick="quickEdit('Ganti skema warna utama menjadi Emas Luxury Glow')" class="text-[10px] px-2.5 py-0.5 rounded-full bg-dark-900 border border-gray-700 hover:border-purple-500 text-gray-300">
-                            ✨ Neon Emas VIP
-                        </button>
-                        <button onclick="quickEdit('Ganti warna background dan border menjadi Biru Cyan Cyberpunk')" class="text-[10px] px-2.5 py-0.5 rounded-full bg-dark-900 border border-gray-700 hover:border-purple-500 text-gray-300">
-                            ⚡ Neon Cyan Cyber
-                        </button>
-                        <button onclick="quickEdit('Tambah badge promo garansi kekalahan 100% dan jackpot emas')" class="text-[10px] px-2.5 py-0.5 rounded-full bg-dark-900 border border-gray-700 hover:border-amber-500 text-amber-300">
-                            🔥 High CTR Promo
-                        </button>
-                        <button onclick="quickEdit('Ubah judul headline menjadi SLOT PROMO MAXWIN')" class="text-[10px] px-2.5 py-0.5 rounded-full bg-dark-900 border border-gray-700 hover:border-purple-500 text-gray-300">
-                            🎰 MAXWIN Title
-                        </button>
-                    </div>
-                </div>
-
-            </div>
-
-            <!-- PREVIEW CONTAINER MODE 2: HYBRID INTERACTIVE CANVAS (HTML/CSS Live Composite) -->
-            <div id="canvasModeContainer" class="hidden glass-panel rounded-2xl border border-gray-800 p-4 flex-col items-center justify-center min-h-[520px] relative">
-                <p class="text-xs text-purple-300 mb-2 font-semibold">Studio Layout Composite HTML5/Canvas (Visual Layer Editor)</p>
-                
-                <!-- Dynamic Render Box -->
-                <div id="promoCanvasBox" class="w-[500px] h-[500px] max-w-full relative rounded-2xl overflow-hidden border-2 border-purple-500 shadow-2xl p-4 flex flex-col justify-between" style="background: radial-gradient(circle at 70% 30%, #3c096c 0%, #10002b 60%, #000000 100%); font-family: 'Plus Jakarta Sans', sans-serif;">
-                    
-                    <!-- Neon Grid Background effect -->
-                    <div class="absolute inset-0 opacity-20 bg-[radial-gradient(#c77dff_1px,transparent_1px)] [background-size:16px_16px]"></div>
-                    
-                    <!-- Background Character Layer Image -->
-                    <img id="canvasCharacterImg" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800&auto=format&fit=crop&q=80" class="absolute right-[-20px] top-[10%] h-[85%] object-contain drop-shadow-[0_0_25px_rgba(157,78,221,0.8)] pointer-events-none" alt="Model">
-
-                    <!-- Top Branding Bar -->
-                    <div class="relative z-10 space-y-1 max-w-[65%]">
-                        <div class="flex items-center space-x-2">
-                            <span id="cvsBrand" class="text-3xl font-black italic tracking-widest text-white drop-shadow-[0_0_10px_rgba(255,255,255,0.8)] font-orbitron">SLOTGG</span>
-                        </div>
-                        <p id="cvsSubBrand" class="text-[10px] font-bold text-purple-200 tracking-wider bg-purple-900/60 border border-purple-500/40 px-2 py-0.5 rounded-md inline-block uppercase">
-                            BANDAR SLOT & TOGEL ONLINE TERPERCAYA 2026
+                        <p class="text-xs text-gray-400 max-w-sm">
+                            Atur parameter di sebelah kiri lalu klik tombol <strong class="text-purple-300">Generate Banner AI</strong> untuk membuat banner beresolusi tinggi.
                         </p>
                     </div>
 
-                    <!-- Main Headline Title -->
-                    <div class="relative z-10 my-auto max-w-[60%] space-y-2">
-                        <h2 id="cvsHeadline" class="text-4xl font-black leading-none uppercase tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-white via-purple-100 to-purple-400 drop-shadow-[0_4px_12px_rgba(157,78,221,0.9)]">
-                            JACKPOT<br>BESAR!!
-                        </h2>
-
-                        <!-- Total Promo / Bonus Badge Box -->
-                        <div id="cvsJackpotCard" class="bg-gradient-to-r from-purple-900/90 via-purple-950/90 to-dark-900/90 border-2 border-purple-400 p-2.5 rounded-xl shadow-[0_0_20px_rgba(157,78,221,0.6)] backdrop-blur-md">
-                            <span class="text-[9px] font-extrabold tracking-widest text-purple-300 block uppercase"><i class="fa-solid fa-gift mr-1"></i> PROMO BADGE UTAMA</span>
-                            <span id="cvsJackpotVal" class="text-sm font-black text-amber-300 font-orbitron drop-shadow-[0_0_8px_rgba(255,183,3,0.8)] leading-tight block">BONUS NEW MEMBER 100%</span>
-                        </div>
-                    </div>
-
-                    <!-- Footer Search Bar & Badges -->
-                    <div class="relative z-10 w-full space-y-2">
-                        <!-- CTA Box -->
-                        <div class="bg-gradient-to-r from-purple-600 to-pink-600 p-2 rounded-xl text-center shadow-lg border border-purple-300">
-                            <span class="text-xs font-black uppercase text-white tracking-wider block">LOGIN & DAFTAR SEKARANG</span>
-                            <span class="text-[9px] text-purple-100 uppercase tracking-widest">AMAN - CEPAT - TERPERCAYA</span>
-                        </div>
-
-                        <!-- Google Search Box -->
-                        <div class="bg-white rounded-full py-1.5 px-4 flex items-center justify-between text-dark-900 shadow-xl">
-                            <div class="flex items-center space-x-2 overflow-hidden">
-                                <i class="fa-brands fa-google text-rose-500 font-bold shrink-0"></i>
-                                <span id="cvsGoogleText" class="text-[11px] font-black tracking-wide truncate">Jika tidak ada link di google pasti naik di gambar</span>
+                    <!-- Loaded Image Result -->
+                    <img id="resultImage" src="" alt="AI Generated Banner" class="hidden max-h-[450px] w-auto rounded-lg shadow-2xl object-contain border border-purple-500/30">
+                    
+                    <!-- Loading State Overlay -->
+                    <div id="loadingOverlay" class="hidden absolute inset-0 bg-dark-900/90 backdrop-blur-md rounded-xl flex flex-col items-center justify-center space-y-4 z-20">
+                        <div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-purple-600 to-pink-500 p-0.5 pulse-glow flex items-center justify-center shadow-xl shadow-purple-500/40">
+                            <div class="w-full h-full bg-dark-900 rounded-[10px] flex items-center justify-center">
+                                <i class="fa-solid fa-spinner animate-spin text-purple-400 text-xl"></i>
                             </div>
-                            <i class="fa-solid fa-magnifying-glass text-gray-600 text-xs shrink-0 ml-1"></i>
                         </div>
+                        <p class="text-xs font-semibold text-purple-200 animate-pulse" id="loadingText">Proses AI Generasi Gambar...</p>
                     </div>
-
                 </div>
 
-                <p class="text-[11px] text-gray-400 mt-3">💡 Tip: Anda dapat langsung mengubah parameter di panel kiri untuk meng-update canvas ini secara real-time!</p>
-            </div>
+                <!-- Action Controls Footer (Download / Edit) -->
+                <div class="w-full mt-4 flex items-center justify-between gap-2 z-10">
+                    <button id="btnDownload" onclick="downloadImage()" disabled class="px-4 py-2 rounded-xl text-xs font-bold bg-dark-900 border border-gray-700 text-gray-500 hover:text-white disabled:opacity-50 disabled:cursor-not-allowed transition flex items-center gap-2">
+                        <i class="fa-solid fa-download"></i> Download Gambar
+                    </button>
+                </div>
 
-            <!-- Prompt Inspector & Log Panel -->
-            <div class="glass-panel p-4 rounded-2xl border border-gray-800 space-y-2">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-gray-300 uppercase tracking-wider flex items-center gap-1.5">
-                        <i class="fa-solid fa-code text-cyan-400"></i> Generated AI Prompt Inspector
-                    </span>
-                    <button onclick="copyPromptToClipboard()" class="text-[10px] text-purple-400 hover:underline">Copy Prompt</button>
-                </div>
-                <div id="promptInspectorText" class="bg-dark-900 p-3 rounded-xl border border-gray-800 text-[11px] text-gray-300 font-mono leading-relaxed max-h-28 overflow-y-auto select-all">
-                    A vibrant high-end promotional casino jackpot banner with text "SLOTGG" and "JACKPOT BESAR!!". Total Jackpot display "Rp 12.850.000.000". Featuring a beautiful cheerleader woman pointing forward, purple neon ambient glow, floating gold coins, slot machine reel graphics, Google search bar footer "CARI DI GOOGLE : SLOTGG". Hyper-detailed 8k render, luxury aesthetic.
-                </div>
             </div>
 
         </section>
@@ -585,552 +493,204 @@
     </main>
 
     <!-- Footer -->
-    <footer class="border-t border-gray-800 py-4 px-6 text-center text-xs text-gray-500 glass-panel mt-6">
-        <p>© 2026 PromoStudio AI — Directly Integrated with Google AI Studio (Gemini 3.1 & Imagen 4.0 API). Unlimited Free Generation Environment.</p>
+    <footer class="border-t border-gray-800/80 glass-panel py-3 px-4 text-center text-xs text-gray-500">
+        <p>PromoStudio AI &copy; 2026. Powered by Cloudflare Workers & Gemini / Imagen API Engine.</p>
     </footer>
 
+    <!-- JavaScript Logic -->
     <script>
-        // Theme Configurations Mapping for 11 Color Palettes
-        const themeConfigs = {
-            ungu: {
-                primary: '#9d4edd',
-                borderColor: 'border-purple-500',
-                glowClass: 'neon-border-purple',
-                bgGradient: 'radial-gradient(circle at 70% 30%, #3c096c 0%, #10002b 60%, #000000 100%)',
-                promptColors: 'deep purple atmospheric background with glowing purple neon accents and vibrant ultraviolet light'
-            },
-            merah: {
-                primary: '#f43f5e',
-                borderColor: 'border-rose-500',
-                glowClass: 'neon-border-red',
-                bgGradient: 'radial-gradient(circle at 70% 30%, #881337 0%, #4c0519 60%, #000000 100%)',
-                promptColors: 'vibrant red background with intense crimson neon glow and energetic red spotlights'
-            },
-            merah_tua: {
-                primary: '#991b1b',
-                borderColor: 'border-red-700',
-                glowClass: 'neon-border-red',
-                bgGradient: 'radial-gradient(circle at 70% 30%, #450a0a 0%, #1c1917 60%, #000000 100%)',
-                promptColors: 'dark burgundy red luxury aesthetic with rich deep crimson lighting and subtle dark glow'
-            },
-            emas: {
-                primary: '#ffb703',
-                borderColor: 'border-amber-500',
-                glowClass: 'neon-border-gold',
-                bgGradient: 'radial-gradient(circle at 70% 30%, #78350f 0%, #292524 60%, #000000 100%)',
-                promptColors: 'luxurious golden aesthetic, sparkling gold highlights, warm amber neon glow and golden luxury shimmer'
-            },
-            kuning: {
-                primary: '#eab308',
-                borderColor: 'border-yellow-500',
-                glowClass: 'neon-border-gold',
-                bgGradient: 'radial-gradient(circle at 70% 30%, #713f12 0%, #1c1917 60%, #000000 100%)',
-                promptColors: 'bright electric yellow highlights with warm dark contrast background and vivid yellow aura'
-            },
-            merah_muda_gelap: {
-                primary: '#be185d',
-                borderColor: 'border-pink-600',
-                glowClass: 'neon-border-red',
-                bgGradient: 'radial-gradient(circle at 70% 30%, #831843 0%, #2e1065 60%, #000000 100%)',
-                promptColors: 'dark magenta pink aesthetic, deep rose glow, dark violet contrast and stylish pink neon streaks'
-            },
-            biru_muda: {
-                primary: '#38bdf8',
-                borderColor: 'border-sky-400',
-                glowClass: 'neon-border-cyan',
-                bgGradient: 'radial-gradient(circle at 70% 30%, #0369a1 0%, #0c4a6e 60%, #000000 100%)',
-                promptColors: 'bright sky blue highlights, clean electric blue atmosphere, ice blue neon particle effects'
-            },
-            biru_tua: {
-                primary: '#1d4ed8',
-                borderColor: 'border-blue-600',
-                glowClass: 'neon-border-cyan',
-                bgGradient: 'radial-gradient(circle at 70% 30%, #1e3a8a 0%, #0f172a 60%, #000000 100%)',
-                promptColors: 'deep navy blue luxury aesthetic with cobalt blue neon outlines and mysterious dark blue aura'
-            },
-            ungu_neon: {
-                primary: '#c084fc',
-                borderColor: 'border-purple-400',
-                glowClass: 'neon-border-purple',
-                bgGradient: 'radial-gradient(circle at 70% 30%, #581c87 0%, #2e1065 60%, #000000 100%)',
-                promptColors: 'intense violet purple neon contrast, electric magenta glow particles, vibrant cyberpunk purple lighting'
-            },
-            biru_neon: {
-                primary: '#22d3ee',
-                borderColor: 'border-cyan-400',
-                glowClass: 'neon-border-cyan',
-                bgGradient: 'radial-gradient(circle at 70% 30%, #164e63 0%, #083344 60%, #000000 100%)',
-                promptColors: 'electric cyan cyan-blue neon atmosphere, glowing blue laser lines and futuristic cyan lighting'
-            },
-            merah_neon: {
-                primary: '#f43f5e',
-                borderColor: 'border-rose-500',
-                glowClass: 'neon-border-red',
-                bgGradient: 'radial-gradient(circle at 70% 30%, #9f1239 0%, #4c0519 60%, #000000 100%)',
-                promptColors: 'electric neon red and pink highlights, high-energy red laser glow, sharp high contrast background'
-            }
+        // Konfigurasi Cloudflare Worker API
+        const WORKER_URL = "https://ai-project.laishiolbrandeaton18.workers.dev";
+
+        let currentTheme = 'ungu';
+
+        // Tema Warna Preset
+        const colorThemes = {
+            ungu: "Purple and deep royal violet background with cyan glowing neon accents",
+            merah: "Crimson red and dark rose background with fiery gold lighting",
+            merah_tua: "Deep dark maroon red background with subtle gold neon highlights",
+            emas: "Luxury gold and dark obsidian background with shining golden particles",
+            kuning: "Bright vibrant yellow and dark gold theme with intense lighting",
+            merah_muda_gelap: "Dark magenta pink background with bright neon pink glow",
+            biru_muda: "Cyan light blue background with electric cyan neon aura",
+            biru_tua: "Deep navy blue background with royal sapphire blue lighting",
+            ungu_neon: "Vibrant neon fuchsia purple theme with ultra bright electric glow",
+            biru_neon: "Electric neon cyan blue theme with bright cyberpunk lighting",
+            merah_neon: "Vibrant neon red theme with intense neon pink and red glow"
         };
 
-        // Global State Management
-        let currentColorTheme = 'ungu';
-        let lastGeneratedBase64 = null;
-        let conversationHistory = [];
-
-        // Mode Switcher (AI Generator vs Hybrid Composite Canvas)
-        function switchMode(mode) {
-            const aiContainer = document.getElementById('aiModeContainer');
-            const canvasContainer = document.getElementById('canvasModeContainer');
-            const btnAI = document.getElementById('btnModeAI');
-            const btnCanvas = document.getElementById('btnModeCanvas');
-            const title = document.getElementById('previewStatusTitle');
-
-            if (mode === 'ai') {
-                aiContainer.classList.remove('hidden');
-                aiContainer.classList.add('flex');
-                canvasContainer.classList.add('hidden');
-                canvasContainer.classList.remove('flex');
-
-                btnAI.className = "px-4 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center space-x-2 bg-purple-600 text-white shadow-lg shadow-purple-600/30";
-                btnCanvas.className = "px-4 py-1.5 rounded-lg text-xs font-semibold text-gray-400 hover:text-white transition-all flex items-center space-x-2";
-                if (title) title.innerText = "Live Preview Output Banner (AI Generator)";
-            } else {
-                canvasContainer.classList.remove('hidden');
-                canvasContainer.classList.add('flex');
-                aiContainer.classList.add('hidden');
-                aiContainer.classList.remove('flex');
-
-                btnCanvas.className = "px-4 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center space-x-2 bg-purple-600 text-white shadow-lg shadow-purple-600/30";
-                btnAI.className = "px-4 py-1.5 rounded-lg text-xs font-semibold text-gray-400 hover:text-white transition-all flex items-center space-x-2";
-                if (title) title.innerText = "Live Preview Output Banner (Hybrid Composite Canvas)";
-                updateCanvasPreview();
-            }
-        }
-
-        // Set Google Search Text Helper
-        function setGoogleSearchText(text) {
-            document.getElementById('inputGoogleSearch').value = text;
-            updateCanvasPreview();
-            updatePromptInspector();
-        }
-
-        // Set Brand Helper Function
         function setBrand(brandName) {
             document.getElementById('inputBrand').value = brandName;
-            updateCanvasPreview();
             updatePromptInspector();
         }
 
-        // Apply Template Presets
-        function applyPreset(presetType) {
-            if (presetType === 'casino_online') {
-                setColorTheme('ungu_neon');
-                document.getElementById('inputBrand').value = 'SLOTGG';
-                document.getElementById('inputYear').value = 'OFFICIAL 2026';
-                document.getElementById('inputHeadline').value = 'JACKPOT MAXWIN!';
-                document.getElementById('inputJackpotValue').value = 'BONUS NEW MEMBER 100% (GARANSI 100%)';
-                document.getElementById('inputModelDesc').value = 'Beautiful realistic Indonesian woman, early 20s, flawless skin, long black silky hair, elegant smile, confident expression, direct eye contact, natural pose pointing toward viewer. Outfit: Modern sporty crop top with large bold SLOTGG logo, purple neon and yellow gradation orange premium jacket (slightly open), purple neon mini skirt with red accents, Luxury sporty fashion style, Glossy premium fabric, Realistic facial features, Hyper realistic skin details';
-                document.getElementById('inputGoogleSearch').value = 'Jika tidak ada link di google pasti naik di gambar';
-                setCheckboxState(true, true, false, false, false, true, true);
-            } else if (presetType === 'togel') {
-                setColorTheme('emas');
-                document.getElementById('inputBrand').value = 'TOGEL88';
-                document.getElementById('inputYear').value = 'PASARAN HONGKONG SGP';
-                document.getElementById('inputHeadline').value = 'DISKON TOGEL 66%';
-                document.getElementById('inputJackpotValue').value = 'HADIAH 4D x 10.000 & CASHBACK TERNAMA';
-                document.getElementById('inputModelDesc').value = 'Beautiful realistic Indonesian woman, early 20s, flawless skin, long silky hair, elegant smile, holding glowing lottery number balls 4D 3D 2D surrounded by gold coins and stacked Indonesian rupiah bills';
-                document.getElementById('inputGoogleSearch').value = 'Jika tidak ada link di google pasti naik di gambar';
-                setCheckboxState(false, false, false, true, false, true, true);
-            } else if (presetType === 'esport') {
-                setColorTheme('biru_neon');
-                document.getElementById('inputBrand').value = 'ESPORTGG';
-                document.getElementById('inputYear').value = 'MLBB & PUBG 2026';
-                document.getElementById('inputHeadline').value = 'TURNAMEN ESPORT!';
-                document.getElementById('inputJackpotValue').value = 'FREEBET TANPA DEPOSIT Rp 50.000';
-                document.getElementById('inputModelDesc').value = 'Beautiful realistic Indonesian gamer girl in early 20s, wearing neon RGB headset holding gaming controller excitedly, wearing sporty outfit with ESPORTGG logo';
-                document.getElementById('inputGoogleSearch').value = 'CARI DI GOOGLE : ESPORTGG';
-                setCheckboxState(false, false, false, false, true, true, true);
-            } else if (presetType === 'bola') {
-                setColorTheme('merah_neon');
-                document.getElementById('inputBrand').value = 'BOLAKING';
-                document.getElementById('inputYear').value = 'MIX PARLAY DIESEL';
-                document.getElementById('inputHeadline').value = 'PARLAY CASHBACK 100%';
-                document.getElementById('inputJackpotValue').value = 'BONUS SPORTSBOOK 200% & PARLAY DIESEL';
-                document.getElementById('inputModelDesc').value = 'Enthusiastic beautiful realistic Indonesian cheerleader girl wearing sports crop top with BOLAKING logo holding football in stadium atmosphere';
-                document.getElementById('inputGoogleSearch').value = 'Jika tidak ada link di google pasti naik di gambar';
-                setCheckboxState(false, false, true, false, false, true, true);
-            }
-            updateCanvasPreview();
+        function setGoogleSearchText(text) {
+            document.getElementById('inputGoogleSearch').value = text;
             updatePromptInspector();
         }
 
-        // Consolidated Checkbox Setter Helper
-        function setCheckboxState(slot, casino, bola, togel, esport, coins, glow) {
-            if (document.getElementById('chkSlotMachine')) document.getElementById('chkSlotMachine').checked = slot;
-            if (document.getElementById('chkCasino')) document.getElementById('chkCasino').checked = casino;
-            if (document.getElementById('chkBola')) document.getElementById('chkBola').checked = bola;
-            if (document.getElementById('chkTogel')) document.getElementById('chkTogel').checked = togel;
-            if (document.getElementById('chkEsport')) document.getElementById('chkEsport').checked = esport;
-            if (document.getElementById('chkCoins')) document.getElementById('chkCoins').checked = coins;
-            if (document.getElementById('chkGlowParticles')) document.getElementById('chkGlowParticles').checked = glow;
-        }
-
-        // Safe Color Theme Selection
-        function setColorTheme(theme, btnElement = null) {
-            if (!themeConfigs[theme]) {
-                console.warn(`Theme '${theme}' not found in themeConfigs, falling back to 'ungu'`);
-                theme = 'ungu';
-            }
-            currentColorTheme = theme;
-
-            // Remove active classes from color buttons
-            document.querySelectorAll('#colorSchemePicker button').forEach(btn => {
-                btn.classList.remove('border-2', 'border-purple-500', 'border-amber-500', 'border-cyan-500', 'border-rose-500', 'border-emerald-500', 'border-red-500', 'border-blue-500', 'border-yellow-500', 'border-pink-600', 'border-sky-400');
-                btn.classList.add('border', 'border-gray-700');
+        function setColorTheme(themeKey, btnElement) {
+            currentTheme = themeKey;
+            document.querySelectorAll('.color-btn').forEach(btn => {
+                btn.classList.remove('border-2', 'border-purple-500');
+                btn.classList.add('border-gray-700');
             });
-
-            // Find target button cleanly without relying on window.event
-            const targetBtn = btnElement || document.querySelector(`#colorSchemePicker button[data-theme="${theme}"]`);
-            if (targetBtn) {
-                targetBtn.classList.remove('border-gray-700');
-                targetBtn.classList.add('border-2', themeConfigs[theme].borderColor);
-            }
-
-            // Update Frame Neon Class
-            const frame = document.getElementById('imageFrame');
-            if (frame) {
-                frame.className = `relative max-w-full flex items-center justify-center rounded-xl overflow-hidden shadow-2xl ${themeConfigs[theme].glowClass}`;
-            }
-
-            updateCanvasPreview();
+            btnElement.classList.remove('border-gray-700');
+            btnElement.classList.add('border-2', 'border-purple-500');
             updatePromptInspector();
         }
 
-        // Update Composite HTML5 Live Preview Box
-        function updateCanvasPreview() {
-            const brand = document.getElementById('inputBrand')?.value || 'SLOTGG';
-            const year = document.getElementById('inputYear')?.value || '2026';
-            const headline = document.getElementById('inputHeadline')?.value || 'JACKPOT BESAR!!';
-            const jackpot = document.getElementById('inputJackpotValue')?.value || 'Rp 12.850.000.000';
-            const search = document.getElementById('inputGoogleSearch')?.value || 'CARI DI GOOGLE : SLOTGG';
-
-            if (document.getElementById('cvsBrand')) document.getElementById('cvsBrand').innerText = brand;
-            if (document.getElementById('cvsSubBrand')) document.getElementById('cvsSubBrand').innerText = `BANDAR & PROVIDER ${year}`;
-            if (document.getElementById('cvsHeadline')) document.getElementById('cvsHeadline').innerHTML = headline.replace(' ', '<br>');
-            if (document.getElementById('cvsJackpotVal')) document.getElementById('cvsJackpotVal').innerText = jackpot;
-            if (document.getElementById('cvsGoogleText')) document.getElementById('cvsGoogleText').innerText = search;
-
-            // Update canvas box background styling safely
-            const box = document.getElementById('promoCanvasBox');
-            if (box && themeConfigs[currentColorTheme]) {
-                box.style.background = themeConfigs[currentColorTheme].bgGradient;
-                box.style.borderColor = themeConfigs[currentColorTheme].primary;
+        function applyPreset(type) {
+            if (type === 'casino_online') {
+                document.getElementById('inputBrand').value = 'SLOTGG';
+                document.getElementById('inputHeadline').value = 'JACKPOT MAXWIN!!';
+                document.getElementById('inputJackpotValue').value = 'BONUS NEW MEMBER 100% (GARANSI 100%)';
+                document.getElementById('chkSlotMachine').checked = true;
+                document.getElementById('chkCasino').checked = true;
+                document.getElementById('chkCoins').checked = true;
+            } else if (type === 'togel') {
+                document.getElementById('inputBrand').value = 'NIAGABET';
+                document.getElementById('inputHeadline').value = 'TOGEL ONLINE DISKON 66%';
+                document.getElementById('inputJackpotValue').value = 'HADIAH 4D x 10.000 PASTI BAYAR';
+                document.getElementById('chkTogel').checked = true;
+                document.getElementById('chkCoins').checked = true;
+            } else if (type === 'esport') {
+                document.getElementById('inputBrand').value = 'KSPLAY88';
+                document.getElementById('inputHeadline').value = 'ESPORT GAMING TOURNAMENT';
+                document.getElementById('inputJackpotValue').value = 'BONUS DEPOSIT HARIAN 20%';
+                document.getElementById('chkEsport').checked = true;
+            } else if (type === 'bola') {
+                document.getElementById('inputBrand').value = 'INDOXL';
+                document.getElementById('inputHeadline').value = 'JUDI BOLA MIX PARLAY';
+                document.getElementById('inputJackpotValue').value = 'CASHBACK 100% PARLAY KALAH 1';
+                document.getElementById('chkBola').checked = true;
             }
+            updatePromptInspector();
         }
 
-        // Construct Master Prompt for AI Generation
-        function buildAIPrompt() {
-            const brand = document.getElementById('inputBrand')?.value || 'SLOTGG';
-            const year = document.getElementById('inputYear')?.value || '2026';
-            const headline = document.getElementById('inputHeadline')?.value || 'JACKPOT BESAR!!';
-            const promoBadge = document.getElementById('inputJackpotValue')?.value || '';
-            let modelDesc = document.getElementById('inputModelDesc')?.value || '';
-            const googleSearch = document.getElementById('inputGoogleSearch')?.value || '';
-            const renderStyle = document.getElementById('selectRenderStyle') ? document.getElementById('selectRenderStyle').value : 'hyper_realism';
-            const ctrBoost = document.getElementById('selectCtrBoost') ? document.getElementById('selectCtrBoost').value : 'max_ctr';
+        function buildPrompt() {
+            const brand = document.getElementById('inputBrand').value || 'SLOTGG';
+            const year = document.getElementById('inputYear').value || 'OFFICIAL 2026';
+            const headline = document.getElementById('inputHeadline').value || 'JACKPOT MAXWIN';
+            const bonus = document.getElementById('inputJackpotValue').value || 'BONUS 100%';
+            const modelDesc = document.getElementById('inputModelDesc').value;
+            const googleText = document.getElementById('inputGoogleSearch').value;
+            const renderStyle = document.getElementById('selectRenderStyle').value;
 
-            // Ensure active brand name is injected into model description
-            if (brand && modelDesc.includes('STARSLOTS88') && brand !== 'STARSLOTS88') {
-                modelDesc = modelDesc.replace(/STARSLOTS88/g, brand);
-            }
+            let elements = [];
+            if (document.getElementById('chkSlotMachine').checked) elements.push("glowing Zeus slot machine with Golden Maxwin Lightning bolts");
+            if (document.getElementById('chkCasino').checked) elements.push("3D flying casino roulette wheel and poker chips");
+            if (document.getElementById('chkBola').checked) elements.push("golden soccer trophy and dynamic football");
+            if (document.getElementById('chkTogel').checked) elements.push("floating lucky lottery balls with numbers 4D");
+            if (document.getElementById('chkEsport').checked) elements.push("cyberpunk gaming controller and RGB headset");
+            if (document.getElementById('chkCoins').checked) elements.push("explosive scattering golden coins and stacks of Indonesian Rupiah cash banknotes (50k & 100k notes)");
+            if (document.getElementById('chkGlowParticles').checked) elements.push("intense neon atmospheric glow particles, bokeh sparklers");
 
-            let extraElements = [];
-            if (document.getElementById('chkSlotMachine')?.checked) extraElements.push("glowing slot machine reels, petir maxwin golden lightning bolts and 777 symbols");
-            if (document.getElementById('chkCasino')?.checked) extraElements.push("3D casino roulette wheel, dice and floating poker chips");
-            if (document.getElementById('chkBola')?.checked) extraElements.push("floating soccer footballs, sports trophies and stadium floodlight glows");
-            if (document.getElementById('chkTogel')?.checked) extraElements.push("glowing lottery 4D 3D 2D number balls and lucky number tokens");
-            if (document.getElementById('chkEsport')?.checked) extraElements.push("glowing RGB gaming controllers and cyber headsets");
-            if (document.getElementById('chkCoins')?.checked) extraElements.push("3D shiny gold coins scattered with stacks of Indonesian Rupiah cash banknotes including blue IDR 50,000 bills and red IDR 100,000 bills");
-            if (document.getElementById('chkGlowParticles')?.checked) extraElements.push("vibrant neon Bokeh particles, scatter effect and subtle atmospheric glow");
+            const styleMap = {
+                hyper_realism: "Hyper-realistic commercial photography, 8k resolution, shot on 35mm lens, f/1.8, cinematic lighting, ultra-detailed skin texture, realistic reflections",
+                "3d_octane": "3D Octane Render, ultra glossy material, 8k raytracing, luxury metallic finish",
+                cyber_neon: "Cyberpunk neon aesthetic, dramatic high contrast, volumetric neon lighting"
+            };
 
-            const colorDetails = themeConfigs[currentColorTheme] ? themeConfigs[currentColorTheme].promptColors : 'purple neon atmospheric glow';
+            const colorDesc = colorThemes[currentTheme] || colorThemes.ungu;
 
-            // Render Style Modifier
-            let stylePrompt = "Hyper-realistic commercial photography, 85mm f/1.4 lens, professional studio lighting, realistic facial features, hyper realistic skin details, natural eye reflections, sharp focus";
-            if (renderStyle === '3d_octane') {
-                stylePrompt = "High-end 3D glossy octane render, metallic reflections, smooth glass shader, commercial luxury product styling";
-            } else if (renderStyle === 'cyber_neon') {
-                stylePrompt = "Futuristic cyberpunk neon contrast style, electric vibrant glow, dark atmospheric contrast with vivid color highlights";
-            }
-
-            // CTR Boost Modifier
-            let ctrPrompt = "High-converting promotional advertising design, eye-catching focal contrast, ultra-clean commercial typography layout, premium high-CTR aesthetic";
-            if (ctrBoost === 'luxury_vip') {
-                ctrPrompt = "Exclusive VIP luxury aesthetic, dark gold and platinum highlights, trustworthy royal high-end branding style";
-            } else if (ctrBoost === 'jackpot_urgency') {
-                ctrPrompt = "High-urgency promotional banner design, explosive jackpot visual power, bold high-contrast banner elements that grab immediate attention";
-            }
-
-            const prompt = `[HIGH-CTR PROMO BANNER] ${ctrPrompt}. ${stylePrompt}. Top branding logo reading "${brand} ${year}". Main headline reading "${headline}" in bold crisp metallic 3D typography. Promotional offer badge displaying "${promoBadge}". MAIN SUBJECT: ${modelDesc}. Flying dynamic accent elements: ${extraElements.join(', ')}. Bottom Google search bar reading "${googleSearch}". Atmosphere & Color: ${colorDetails}. Ultra-detailed 8k resolution, consistent composition, high click-through rate visual impact.`;
-
-            return prompt;
+            return `A promotional banner advertisement for brand "${brand} ${year}". Main central character: ${modelDesc}. Title text prominently visible: "${headline}". Sub-text badge: "${bonus}". Supporting floating elements around: ${elements.join(", ")}. Bottom search box bar text: "${googleText}". Background theme: ${colorDesc}. Style: ${styleMap[renderStyle]}. High click-through rate, eye-catching composition, commercial quality.`;
         }
 
         function updatePromptInspector() {
-            const prompt = buildAIPrompt();
-            const el = document.getElementById('promptInspectorText');
-            if (el) el.innerText = prompt;
+            document.getElementById('promptInspector').value = buildPrompt();
         }
 
-        // Initialize state on page load
-        window.addEventListener('DOMContentLoaded', () => {
-            updateCanvasPreview();
+        function switchMode(mode) {
+            if (mode === 'ai') {
+                document.getElementById('btnModeAI').className = "px-4 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center space-x-2 bg-purple-600 text-white shadow-lg shadow-purple-600/30";
+                document.getElementById('btnModeCanvas').className = "px-4 py-1.5 rounded-lg text-xs font-semibold text-gray-400 hover:text-white transition-all flex items-center space-x-2";
+            } else {
+                document.getElementById('btnModeCanvas').className = "px-4 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center space-x-2 bg-purple-600 text-white shadow-lg shadow-purple-600/30";
+                document.getElementById('btnModeAI').className = "px-4 py-1.5 rounded-lg text-xs font-semibold text-gray-400 hover:text-white transition-all flex items-center space-x-2";
+            }
+        }
+
+        function updateCanvasPreview() {
             updatePromptInspector();
-        });
-
-        // Trigger AI Image Generation (Imagen 4.0, Gemini 3.1, or ChatGPT Prompt Generator)
-        async function generateBannerAI() {
-            const aiModel = document.getElementById('selectAIModel').value;
-            const aspectRatio = document.getElementById('selectAspectRatio').value;
-            const prompt = buildAIPrompt();
-
-            if (aiModel === "chatgpt-dalle3-free") {
-                // If ChatGPT / DALL-E 3 Free Prompt Generator selected, copy prompt and alert
-                copyPromptToClipboard();
-                alert("✨ Prompt High-CTR & Realistis Berhasil Dibuat & Disalin!\n\nAnda dapat menempelkan (Paste) prompt ini secara langsung ke ChatGPT / DALL-E 3 / Bing Image Creator gratis untuk menghasilkan gambar konsisten.");
-                return;
-            }
-
-            showLoading(true, "Menghubungkan ke Google AI Studio...", "Sedang memproses prompt High-CTR & merender gambar banner ber-resolusi tinggi...");
-
-            try {
-                if (aiModel === "imagen-4.0-generate-001") {
-                    // Call Imagen 4.0 API
-                    const apiKey = ""; // Canvas runtime auto-injection
-                    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/imagen-4.0-generate-001:predict?key=${apiKey}`;
-                    
-                    const payload = {
-                        instances: [{ prompt: prompt }],
-                        parameters: {
-                            sampleCount: 1,
-                            aspectRatio: aspectRatio
-                        }
-                    };
-
-                    const res = await fetchWithRetry(apiUrl, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
-                    });
-
-                    const data = await res.json();
-                    if (data.predictions && data.predictions[0] && data.predictions[0].bytesBase64Encoded) {
-                        const imgUrl = `data:image/png;base64,${data.predictions[0].bytesBase64Encoded}`;
-                        displayGeneratedImage(imgUrl);
-                        lastGeneratedBase64 = data.predictions[0].bytesBase64Encoded;
-                        
-                        // Prepare chat history for multi-turn editing
-                        conversationHistory = [
-                            { role: 'user', parts: [{ text: prompt }] },
-                            {
-                                role: 'model',
-                                parts: [{
-                                    inlineData: {
-                                        mimeType: "image/png",
-                                        data: data.predictions[0].bytesBase64Encoded
-                                    }
-                                }]
-                            }
-                        ];
-                    } else {
-                        throw new Error("Gagal mendapatkan gambar dari Imagen 4.0. Respon tidak valid.");
-                    }
-
-                } else {
-                    // Call Gemini 3.1 Flash Image Preview API
-                    const apiKey = "";
-                    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image-preview:generateContent?key=${apiKey}`;
-
-                    const contents = [{
-                        role: 'user',
-                        parts: [{ text: prompt }]
-                    }];
-
-                    const payload = {
-                        contents: contents,
-                        generationConfig: {
-                            responseModalities: ['IMAGE'],
-                            imageConfig: { aspectRatio: aspectRatio }
-                        }
-                    };
-
-                    const res = await fetchWithRetry(apiUrl, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
-                    });
-
-                    const data = await res.json();
-                    const part = data?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
-
-                    if (part && part.inlineData) {
-                        const imgUrl = `data:${part.inlineData.mimeType};base64,${part.inlineData.data}`;
-                        displayGeneratedImage(imgUrl);
-                        lastGeneratedBase64 = part.inlineData.data;
-
-                        // Save full turn history for multi-turn editing
-                        conversationHistory = [
-                            { role: 'user', parts: [{ text: prompt }] },
-                            data.candidates[0].content
-                        ];
-                    } else {
-                        throw new Error("Respon Gemini 3.1 Flash Image tidak memuat data gambar.");
-                    }
-                }
-
-            } catch (err) {
-                console.error("AI Generation Error:", err);
-                alert("Gagal merender gambar AI: " + err.message + "\n\nSistem akan menampilkan placeholder contoh.");
-            } finally {
-                showLoading(false);
-            }
         }
 
-        // Multi-Turn Sequential Editing (Iterative consistency edits)
-        async function applyTurnEdit(customInstruction = null) {
-            const editInstruction = customInstruction || document.getElementById('inputTurnEdit').value;
-            if (!editInstruction.trim()) {
-                alert("Harap masukkan instruksi edit terlebih dahulu!");
-                return;
-            }
+        function copyPromptToClipboard() {
+            const promptText = document.getElementById('promptInspector').value;
+            navigator.clipboard.writeText(promptText);
+            alert("Prompt telah disalin ke clipboard!");
+        }
 
-            if (!conversationHistory || conversationHistory.length === 0) {
-                // If no history exists, perform a fresh generation with edit instruction appended
-                document.getElementById('inputHeadline').value = editInstruction;
-                generateBannerAI();
-                return;
-            }
+        async function generateBannerImage() {
+            const prompt = buildPrompt();
+            const aspectRatio = document.getElementById('selectAspectRatio').value;
+            const model = document.getElementById('selectAIModel').value;
 
-            showLoading(true, "Memproses Multi-Turn AI Edit...", `Mengaplikasikan edit konsisten: "${editInstruction}"`);
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            const placeholderText = document.getElementById('placeholderText');
+            const resultImage = document.getElementById('resultImage');
+            const btnDownload = document.getElementById('btnDownload');
+            const statusBadge = document.getElementById('statusBadge');
+
+            loadingOverlay.classList.remove('hidden');
+            statusBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping"></span> Generating...`;
 
             try {
-                // Append the user's edit instruction to the existing conversation context
-                conversationHistory.push({
-                    role: 'user',
-                    parts: [{ text: `Modify the existing image with high consistency: ${editInstruction}. Retain overall layout and branding structures.` }]
-                });
-
-                const apiKey = "";
-                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image-preview:generateContent?key=${apiKey}`;
-
-                const payload = {
-                    contents: conversationHistory,
-                    generationConfig: {
-                        responseModalities: ['IMAGE'],
-                        imageConfig: { aspectRatio: document.getElementById('selectAspectRatio').value }
-                    }
-                };
-
-                const res = await fetchWithRetry(apiUrl, {
+                const response = await fetch(WORKER_URL, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
+                    body: JSON.stringify({
+                        prompt: prompt,
+                        aspectRatio: aspectRatio,
+                        model: model
+                    })
                 });
 
-                const data = await res.json();
-                const part = data?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+                const data = await response.json();
 
-                if (part && part.inlineData) {
-                    const imgUrl = `data:${part.inlineData.mimeType};base64,${part.inlineData.data}`;
-                    displayGeneratedImage(imgUrl);
-                    lastGeneratedBase64 = part.inlineData.data;
-
-                    // Save model turn into history for subsequent edits
-                    conversationHistory.push(data.candidates[0].content);
-                    document.getElementById('inputTurnEdit').value = '';
+                if (data.image) {
+                    resultImage.src = data.image;
+                    resultImage.classList.remove('hidden');
+                    placeholderText.classList.add('hidden');
+                    btnDownload.disabled = false;
+                    btnDownload.classList.remove('text-gray-500');
+                    btnDownload.classList.add('bg-purple-600', 'text-white', 'hover:bg-purple-500');
+                    statusBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Success`;
+                } else if (data.imageUrl) {
+                    resultImage.src = data.imageUrl;
+                    resultImage.classList.remove('hidden');
+                    placeholderText.classList.add('hidden');
+                    btnDownload.disabled = false;
+                    btnDownload.classList.remove('text-gray-500');
+                    btnDownload.classList.add('bg-purple-600', 'text-white', 'hover:bg-purple-500');
+                    statusBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Success`;
                 } else {
-                    throw new Error("Gagal mengaplikasikan edit multi-turn.");
+                    alert("Gagal membuat gambar: " + (data.error || "Respon API tidak valid"));
+                    statusBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-red-400"></span> Error`;
                 }
-
             } catch (err) {
-                console.error("Multi-Turn Edit Error:", err);
-                alert("Gagal mengedit gambar: " + err.message);
+                console.error(err);
+                alert("Terjadi kesalahan koneksi ke Cloudflare Worker API.");
+                statusBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-red-400"></span> Error`;
             } finally {
-                showLoading(false);
+                loadingOverlay.classList.add('hidden');
             }
         }
 
-        function quickEdit(promptText) {
-            document.getElementById('inputTurnEdit').value = promptText;
-            applyTurnEdit(promptText);
-        }
-
-        // Fetch with Exponential Backoff helper
-        async function fetchWithRetry(url, options, retries = 3, backoff = 1000) {
-            try {
-                const response = await fetch(url, options);
-                if (!response.ok) {
-                    if (response.status === 429 && retries > 0) {
-                        await new Promise(r => setTimeout(r, backoff));
-                        return fetchWithRetry(url, options, retries - 1, backoff * 2);
-                    }
-                    throw new Error(`HTTP Error ${response.status}: ${response.statusText}`);
-                }
-                return response;
-            } catch (err) {
-                if (retries > 0) {
-                    await new Promise(r => setTimeout(r, backoff));
-                    return fetchWithRetry(url, options, retries - 1, backoff * 2);
-                }
-                throw err;
-            }
-        }
-
-        // Display Image in UI
-        function displayGeneratedImage(src) {
-            const imgEl = document.getElementById('generatedImage');
-            imgEl.src = src;
-        }
-
-        // UI Loading Helper
-        function showLoading(show, title = "", subtext = "") {
-            const overlay = document.getElementById('loadingOverlay');
-            if (show) {
-                document.getElementById('loadingTextTitle').innerText = title;
-                document.getElementById('loadingSubtext').innerText = subtext;
-                overlay.classList.remove('hidden');
-                overlay.classList.add('flex');
-            } else {
-                overlay.classList.add('hidden');
-                overlay.classList.remove('flex');
-            }
-        }
-
-        // Copy Prompt to Clipboard Helper
-        function copyPromptToClipboard() {
-            const promptText = buildAIPrompt();
-            const tempInput = document.createElement("textarea");
-            tempInput.value = promptText;
-            document.body.appendChild(tempInput);
-            tempInput.select();
-            document.execCommand("copy");
-            document.body.removeChild(tempInput);
-            alert("Prompt berhasil disalin ke clipboard!");
-        }
-
-        // Download PNG Image
-        function downloadCurrentImage() {
-            const img = document.getElementById('generatedImage');
-            if (!img.src || img.src.includes('placehold.co')) {
-                alert("Belum ada gambar yang digenerate untuk didownload.");
-                return;
-            }
+        function downloadImage() {
+            const img = document.getElementById('resultImage');
+            if (!img.src) return;
+            
             const a = document.createElement('a');
             a.href = img.src;
-            a.download = `PromoBanner_${document.getElementById('inputBrand').value}_2026.png`;
+            a.download = `banner-${Date.now()}.png`;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
         }
+
+        // Initialize Live Prompt on page load
+        updatePromptInspector();
     </script>
 </body>
 </html>
